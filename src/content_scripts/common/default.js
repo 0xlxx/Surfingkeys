@@ -906,10 +906,22 @@ export default function(api, clipboard, insert, normal, hints, visual, front, br
             tabOpenLink("/pages/markdown.html");
         });
         mapkey(';di', '#1Download image', function() {
-            hints.create('img', function(element) {
-                RUNTIME('download', {
-                    url: element.src
-                });
+            var elements = Array.from(
+                document.querySelectorAll('img, [style*="background-image"]')
+            );
+            hints.create(elements, function(element) {
+                var url;
+                if (element.tagName === 'IMG') {
+                    url = element.src || element.currentSrc;
+                } else {
+                    var bg = getComputedStyle(element).backgroundImage;
+                    var match = bg && bg.match(/url\(["']?([^"')]+)["']?\)/);
+                    url = match ? match[1] : '';
+                }
+                if (url) {
+                    url = url.replace(/([?&])name=\w+/g, '$1name=orig');
+                    RUNTIME('download', { url: url });
+                }
             });
         });
         mapkey(';j', '#12Close Downloads Shelf', function() {
